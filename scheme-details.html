@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Scheme Details | SheBenefits</title>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+<style>
+    body {
+        background: #fff8fc;
+        font-family: Arial, sans-serif;
+    }
+
+    .navbar {
+        background: #702c91;
+    }
+
+    .hero {
+        background: linear-gradient(120deg, #702c91, #e77bb5);
+        color: white;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .details-container {
+        max-width: 900px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 18px;
+        box-shadow: 0 4px 15px #ddd;
+    }
+
+    .details-container h3 {
+        color: #702c91;
+        margin-top: 25px;
+    }
+
+    .detail-box {
+        background: #fff0f8;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 15px;
+    }
+
+    .btn-purple {
+        background: #702c91;
+        color: white;
+        border-radius: 25px;
+        padding: 12px 25px;
+    }
+
+    .btn-purple:hover {
+        background: #e77bb5;
+        color: white;
+    }
+
+    footer {
+        background: #702c91;
+        color: white;
+        padding: 20px;
+        margin-top: 50px;
+    }
+</style>
+
+</head><body><!-- Navigation Bar --><nav class="navbar navbar-dark">
+    <div class="container">    <a class="navbar-brand fw-bold" href="index.html">
+        SheBenefits
+    </a>
+
+    <a href="schemes.html"
+    class="text-white text-decoration-none">
+        Back to Schemes
+    </a>
+
+</div>
+
+</nav><!-- Hero Section --><section class="hero"><h1>Government Scheme Details</h1>
+
+<p>Know more about benefits and eligibility.</p>
+
+</section><!-- Scheme Details --><div class="container"><div class="details-container">
+
+    <div id="loading" class="alert alert-info">
+        Loading scheme information...
+    </div>
+
+    <div id="schemeContent" hidden>
+
+        <h2 id="schemeName" class="text-center"
+        style="color:#702c91;"></h2>
+
+        <p id="department" class="text-center text-muted"></p>
+
+        <div class="detail-box">
+
+            <h3>Description</h3>
+            <p id="description"></p>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Objectives</h3>
+            <p id="objectives"></p>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Eligibility Criteria</h3>
+            <p id="eligibility"></p>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Benefits</h3>
+            <p id="benefits"></p>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Required Documents</h3>
+            <p id="documents"></p>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>How to Apply</h3>
+            <p id="applicationProcess"></p>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Official Website</h3>
+            <a id="officialWebsite"
+            target="_blank"
+            rel="noopener noreferrer">
+                Visit Official Website
+            </a>
+
+        </div>
+
+        <div class="detail-box">
+
+            <h3>Last Updated</h3>
+            <p id="lastUpdated"></p>
+
+            <h3>Last Verified</h3>
+            <p id="lastVerified"></p>
+
+        </div>
+
+        <div class="alert alert-warning mt-4">
+            <strong>Important:</strong>
+            This website provides preliminary eligibility
+            information. Final eligibility and benefits must
+            be verified with the official government department.
+        </div>
+
+    </div>
+
+</div>
+
+</div><!-- Footer --><footer class="text-center"><p>
+    © 2026 SheBenefits |
+    Empowering Women Through Opportunities
+</p>
+
+</footer><script>
+
+const API_URL = "http://localhost:8080/api/schemes";
+
+const params = new URLSearchParams(window.location.search);
+const schemeId = params.get("id");
+
+function showError(message) {
+
+    document.getElementById("loading").className =
+        "alert alert-warning";
+
+    document.getElementById("loading").textContent = message;
+
+}
+
+function setText(id, value) {
+
+    document.getElementById(id).textContent =
+        value || "Information not available.";
+
+}
+
+async function loadSchemeDetails() {
+
+    if (!schemeId) {
+
+        showError("No scheme ID was provided. Please select a scheme.");
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/${encodeURIComponent(schemeId)}`
+        );
+
+        if (!response.ok) {
+
+            throw new Error("Scheme information could not be loaded.");
+
+        }
+
+        const scheme = await response.json();
+
+        setText("schemeName", scheme.schemeName);
+        setText("department", scheme.department);
+        setText("description", scheme.description);
+        setText("objectives", scheme.objectives);
+        setText("eligibility", scheme.eligibilityDetails);
+        setText("benefits", scheme.benefits);
+        setText("documents", scheme.requiredDocuments);
+        setText("applicationProcess", scheme.applicationProcess);
+        setText("lastUpdated", scheme.lastUpdated);
+        setText("lastVerified", scheme.lastVerifiedDate);
+
+        const website = document.getElementById("officialWebsite");
+
+        try {
+
+            const url = new URL(scheme.officialWebsite);
+
+            if (url.protocol === "https:" &&
+                url.hostname.endsWith(".gov.in")) {
+
+                website.href = url.href;
+
+            } else {
+
+                website.removeAttribute("href");
+                website.textContent = "Verify official website";
+
+            }
+
+        } catch {
+
+            website.removeAttribute("href");
+            website.textContent = "Official website not available.";
+
+        }
+
+        document.getElementById("loading").hidden = true;
+
+        document.getElementById("schemeContent").hidden = false;
+
+    }
+
+    catch (error) {
+
+        showError(
+            "Unable to load scheme details. Please check the Java Spring Boot backend connection."
+        );
+
+    }
+
+}
+
+loadSchemeDetails();
+
+</script></body>
+</html>
