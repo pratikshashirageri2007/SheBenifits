@@ -1,0 +1,113 @@
+/* SheBenefits - Common Website Styling */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #fff8fc;
+    color: #333;
+}
+
+/* Navigation */
+.navbar {
+    background-color: #8e24aa;
+    padding: 15px;
+}
+
+.navbar-brand {
+    color: white !important;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.nav-link {
+    color: white !important;
+    margin: 0 8px;
+}
+
+.nav-link:hover {
+    color: #ffe0f0 !important;
+}
+
+/* Headings */
+h1, h2, h3 {
+    color: #8e24aa;
+    font-weight: bold;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #8e24aa;
+    border-color: #8e24aa;
+}
+
+.btn-primary:hover {
+    background-color: #6a1b9a;
+    border-color: #6a1b9a;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    transition: 0.3s;
+}
+
+/* Forms */
+.form-control,
+.form-select {
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #8e24aa;
+    box-shadow: 0 0 5px rgba(142, 36, 170, 0.2);
+}
+
+/* Main section */
+.hero-section {
+    padding: 70px 20px;
+    text-align: center;
+    background-color: #f3e5f5;
+}
+
+.hero-section p {
+    font-size: 18px;
+    margin-top: 15px;
+}
+
+/* Footer */
+footer {
+    background-color: #4a148c;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 40px 15px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .navbar-brand {
+        font-size: 21px;
+    }
+}
