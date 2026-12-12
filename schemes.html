@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Scheme Finder | SheBenefits</title>
+
+    <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background: #fff8fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #702c91;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #702c91, #e77bb5);
+            color: white;
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-weight: bold;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ddd;
+            margin-top: 30px;
+        }
+
+        .scheme-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ddd;
+            margin-bottom: 25px;
+            height: 100%;
+        }
+
+        .scheme-card h4 {
+            color: #702c91;
+        }
+
+        .btn-purple {
+            background: #702c91;
+            color: white;
+            border-radius: 25px;
+            padding: 10px 22px;
+        }
+
+        .btn-purple:hover {
+            background: #e77bb5;
+            color: white;
+        }
+
+        footer {
+            background: #702c91;
+            color: white;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="index.html">
+            SheBenefits
+        </a>
+
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link text-white" href="index.html">Home</a>
+            <a class="nav-link text-white" href="profile.html">Profile</a>
+            <a class="nav-link text-white" href="schemes.html">Schemes</a>
+        </div>
+
+    </div>
+</nav>
+
+
+<!-- Hero Section -->
+
+<section class="hero">
+
+    <div class="container">
+
+        <h1>Smart Government Scheme Finder</h1>
+
+        <p>
+            Discover government schemes and opportunities
+            designed to support women.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- Search and Filter -->
+
+<div class="container">
+
+    <div class="filter-box">
+
+        <h3 class="text-center mb-4">
+            Find Government Schemes
+        </h3>
+
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+
+                <label class="form-label">Search Scheme</label>
+
+                <input type="text"
+                id="search"
+                class="form-control"
+                placeholder="Enter scheme name">
+
+            </div>
+
+            <div class="col-md-4 mb-3">
+
+                <label class="form-label">Select State</label>
+
+                <select id="state" class="form-select">
+
+                    <option value="">All States</option>
+                    <option>Karnataka</option>
+                    <option>Maharashtra</option>
+                    <option>Kerala</option>
+                    <option>Goa</option>
+                    <option>Tamil Nadu</option>
+
+                </select>
+
+            </div>
+
+            <div class="col-md-4 mb-3">
+
+                <label class="form-label">Scheme Category</label>
+
+                <select id="category" class="form-select">
+
+                    <option value="">All Categories</option>
+                    <option>Education and Scholarships</option>
+                    <option>Women Entrepreneurship</option>
+                    <option>Employment and Skill Development</option>
+                    <option>Health and Maternity Benefits</option>
+                    <option>Financial Assistance</option>
+                    <option>Housing Schemes</option>
+                    <option>Rural Women Development</option>
+                    <option>Self Help Groups</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="text-center">
+
+            <button class="btn btn-purple"
+            onclick="filterSchemes()">
+
+                Search Schemes
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Scheme Results -->
+
+    <section class="my-5">
+
+        <h2 class="text-center mb-4">
+            Available Government Schemes
+        </h2>
+
+        <p class="text-center text-muted">
+            Scheme information will be loaded from the
+            government scheme database.
+        </p>
+
+        <div class="row" id="schemeList">
+
+            <div class="col-12 text-center">
+
+                <div class="alert alert-info">
+                    Loading government schemes...
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- Footer -->
+
+<footer class="text-center">
+
+    <p>
+        © 2026 SheBenefits.
+        Empowering Women Through Opportunities.
+    </p>
+
+    <p>
+        Please verify eligibility and application details
+        through the official government department.
+    </p>
+
+</footer>
+
+
+<script>
+
+let allSchemes = [];
+
+// Load schemes from Spring Boot backend
+
+async function loadSchemes() {
+
+    const schemeList = document.getElementById("schemeList");
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/api/schemes"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load schemes");
+        }
+
+        allSchemes = await response.json();
+
+        displaySchemes(allSchemes);
+
+    } catch (error) {
+
+        schemeList.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-warning text-center">
+                    Government scheme database is not connected yet.
+                    Please connect the Java Spring Boot backend.
+                </div>
+            </div>
+        `;
+
+    }
+
+}
+
+
+// Display schemes
+
+function displaySchemes(schemes) {
+
+    const schemeList = document.getElementById("schemeList");
+
+    schemeList.innerHTML = "";
+
+    if (schemes.length === 0) {
+
+        schemeList.innerHTML = `
+            <div class="col-12 text-center">
+                <div class="alert alert-info">
+                    No matching schemes found.
+                </div>
+            </div>
+        `;
+
+        return;
+    }
+
+    schemes.forEach(scheme => {
+
+        schemeList.innerHTML += `
+
+            <div class="col-md-6 col-lg-4 mb-4">
+
+                <div class="scheme-card">
+
+                    <h4>${escapeHTML(scheme.schemeName)}</h4>
+
+                    <p>
+                        <strong>Department:</strong>
+                        ${escapeHTML(scheme.department || "Not available")}
+                    </p>
+
+                    <p>
+                        <strong>Category:</strong>
+                        ${escapeHTML(scheme.category || "Not available")}
+                    </p>
+
+                    <p>
+                        ${escapeHTML(scheme.description || "")}
+                    </p>
+
+                    <a href="scheme-details.html?id=${encodeURIComponent(scheme.schemeId)}"
+                    class="btn btn-purple">
+                        View Details
+                    </a>
+
+                </div>
+
+            </div>
+
+        `;
+
+    });
+
+}
+
+
+// Filter schemes
+
+function filterSchemes() {
+
+    const search = document.getElementById("search")
+        .value.toLowerCase();
+
+    const state = document.getElementById("state")
+        .value.toLowerCase();
+
+    const category = document.getElementById("category")
+        .value.toLowerCase();
+
+    const filtered = allSchemes.filter(scheme => {
+
+        const nameMatch = (scheme.schemeName || "")
+            .toLowerCase().includes(search);
+
+        const categoryMatch = !category ||
+            (scheme.category || "").toLowerCase() === category;
+
+        const applicableStates = scheme.applicableStates || "";
+
+        const stateMatch = !state ||
